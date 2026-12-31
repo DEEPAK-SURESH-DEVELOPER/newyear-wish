@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react'
 import { letter, name, secretLetterPS, wishes, year } from '../config/content'
-import { firework, sparkle } from '../utils/fx'
+import { firework, heartFirework, roseHeartSplash, sparkle } from '../utils/fx'
 import WishLantern, { type LanternData } from './WishLantern'
 
 export function Letter({ chime }: { chime: () => void }) {
@@ -185,30 +185,33 @@ export function Finale({ chime }: { chime: () => void }) {
 
   const celebrate = () => {
     chime()
+    roseHeartSplash(innerWidth * 0.5, innerHeight * 0.58)
     firework(innerWidth * 0.22, innerHeight * 0.26)
     window.setTimeout(() => firework(innerWidth * 0.78, innerHeight * 0.24), 380)
-    window.setTimeout(() => firework(innerWidth * 0.5, innerHeight * 0.28, year), 920)
+    window.setTimeout(() => heartFirework(innerWidth * 0.5, innerHeight * 0.26), 920)
   }
 
   const release = (e: React.FormEvent) => {
     e.preventDefault()
     const clean = wishText.trim() || 'Peace & bright days'
     const id = Date.now() + Math.floor(Math.random() * 1000)
-    const x = 22 + Math.random() * 56
-    const drift = (Math.random() < 0.5 ? -1 : 1) * (24 + Math.random() * 28)
-    const scale = 0.92 + Math.random() * 0.22
+    const x = 50
+    const drift = (Math.random() < 0.5 ? -1 : 1) * (18 + Math.random() * 16)
+    const scale = 0.96 + Math.random() * 0.16
 
     setLanterns(prev => [...prev, { id, text: clean, x, drift, scale }])
     setWishText('')
     chime()
-    sparkle(innerWidth / 2, innerHeight * 0.7)
+    // Rose petals splash outward from a heart shape in all directions as the lantern lifts
+    roseHeartSplash(innerWidth * (x / 100), innerHeight * 0.65)
+    sparkle(innerWidth * (x / 100), innerHeight * 0.65)
 
-    // Launch real rockets from the bottom edge that streak up and crack in the sky
+    // Launch real rockets from the bottom edge that streak up and crack into a glowing HEART
     window.setTimeout(() => {
       firework(innerWidth * (x / 100), innerHeight * 0.22)
-    }, 350)
+    }, 380)
     window.setTimeout(() => {
-      firework(innerWidth * 0.5, innerHeight * 0.26, year)
+      heartFirework(innerWidth * 0.5, innerHeight * 0.26)
     }, 1150)
     window.setTimeout(() => {
       firework(innerWidth * (0.2 + Math.random() * 0.6), innerHeight * 0.2)
@@ -294,9 +297,14 @@ export function Finale({ chime }: { chime: () => void }) {
         </button>
 
         <div className="pt-12 space-y-2 border-t border-[#e8cfa0]/15 mt-10">
-          <p className="font-serif text-[clamp(3.2rem,14vw,6.2rem)] leading-none text-[#e8cfa0]/92 tracking-[0.04em]">
-            {year}
-          </p>
+          <motion.p
+            animate={{ scale: [1, 1.09, 1, 1.05, 1] }}
+            transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+            className="text-[clamp(3.6rem,15vw,6.2rem)] leading-none text-[#e8a0b2] drop-shadow-[0_0_28px_rgba(232,140,165,0.55)] select-none"
+            aria-label="Heart"
+          >
+            ♥
+          </motion.p>
           <p className="font-cursive text-[1.7rem] text-[#f6f1ea]/75">
             Always wishing you light, {name} ♡
           </p>

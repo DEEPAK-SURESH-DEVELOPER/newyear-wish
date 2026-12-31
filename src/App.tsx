@@ -6,7 +6,7 @@ import Gallery from './components/Gallery'
 import { Finale, Letter, Wishes } from './components/Sections'
 import { useSound } from './hooks/useSound'
 import { name, year } from './config/content'
-import { firework } from './utils/fx'
+import { firework, heartFirework } from './utils/fx'
 
 const Scene3D = lazy(() => import('./components/Scene3D'))
 
@@ -96,10 +96,10 @@ export default function App() {
     sound.start()
     setEntered(true)
     window.scrollTo({ top: 0 })
-    // Real rockets rising from the bottom into the sky — ending in a golden 2027 bloom
+    // Real rockets rising from the bottom into the sky — ending in a glowing heart bloom
     window.setTimeout(() => firework(innerWidth * 0.24, innerHeight * 0.26), 420)
     window.setTimeout(() => firework(innerWidth * 0.76, innerHeight * 0.24), 950)
-    window.setTimeout(() => firework(innerWidth * 0.5, innerHeight * 0.28, year), 1750)
+    window.setTimeout(() => heartFirework(innerWidth * 0.5, innerHeight * 0.27), 1750)
   }
 
   return (

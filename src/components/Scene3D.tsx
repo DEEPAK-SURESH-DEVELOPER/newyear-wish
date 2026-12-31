@@ -10,6 +10,7 @@ interface Rocket {
   targetX: number
   targetY: number
   text?: string
+  shape?: 'heart'
   age: number
   flightTime: number
   trailTimer: number
@@ -189,12 +190,29 @@ export default function Scene3D() {
           fx.push({ m, t, life: 2.3 })
         }
 
-        // Peak explosion burst (multi-layer willow or sky-text like "2027")
-        const explodeAt = (wx: number, wy: number, text?: string) => {
+        // Parametric heart coordinates for crisp romantic heart bursts
+        const heartPoints = (count: number) => {
+          const pts: [number, number][] = []
+          for (let i = 0; i < count; i++) {
+            const a = (i / count) * Math.PI * 2
+            const hx = 16 * Math.sin(a) ** 3
+            const hy =
+              13 * Math.cos(a) -
+              5 * Math.cos(2 * a) -
+              2 * Math.cos(3 * a) -
+              Math.cos(4 * a)
+            pts.push([hx / 16, hy / 16])
+          }
+          return pts
+        }
+
+        // Peak explosion burst (multi-layer willow, heart shape, or sky-text like "2027")
+        const explodeAt = (wx: number, wy: number, text?: string, shape?: 'heart') => {
           dispatchEvent(new Event('firework-boom'))
 
+          const isHeart = shape === 'heart'
           const pts = text ? textPoints(text) : null
-          const n = pts ? pts.length : mobile ? 230 : 420
+          const n = isHeart ? (mobile ? 260 : 420) : pts ? pts.length : mobile ? 230 : 420
           const off3 = new Float32Array(n * 3)
           const col = new Float32Array(n * 3)
           const sizeArr = new Float32Array(n)
@@ -206,8 +224,28 @@ export default function Scene3D() {
           ]
           const chosen = themes[R(themes.length) | 0]
 
+          const hPts = isHeart ? heartPoints(Math.round(n * 0.72)) : null
+
           for (let i = 0; i < n; i++) {
-            if (pts) {
+            if (isHeart && hPts) {
+              const scale = mobile ? 1.85 : 2.55
+              if (i < hPts.length) {
+                const [hx, hy] = hPts[i]
+                const jitter = R(1.06, 0.94)
+                off3.set([hx * scale * jitter, hy * scale * jitter, R(0.18, -0.18)], i * 3)
+                c.set(R() < 0.28 ? '#fff6f8' : R() < 0.72 ? '#ff82a4' : '#e8cfa0').toArray(col, i * 3)
+                sizeArr[i] = mobile ? R(0.14, 0.085) : R(0.155, 0.09)
+              } else {
+                // Soft inner glowing embers filling the heart
+                const a = R(Math.PI * 2)
+                const hx = (16 * Math.sin(a) ** 3) / 16
+                const hy = (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16
+                const rad = R(0.86, 0.12)
+                off3.set([hx * scale * rad, hy * scale * rad, R(0.25, -0.25)], i * 3)
+                c.set(R() < 0.45 ? '#ffe8b8' : '#f26b8f').toArray(col, i * 3)
+                sizeArr[i] = mobile ? R(0.11, 0.055) : R(0.12, 0.06)
+              }
+            } else if (pts) {
               const scale = mobile ? 1.55 : 2.25
               off3.set([pts[i][0] * scale, pts[i][1] * scale, R(0.2, -0.2)], i * 3)
               c.set(R() < 0.35 ? '#fffaf2' : '#f2d29b').toArray(col, i * 3)
@@ -235,23 +273,23 @@ export default function Scene3D() {
             depthWrite: false,
             blending: THREE.AdditiveBlending,
           })
-          const spread = float(1).sub(t.mul(pts ? -2.9 : -2.3).exp())
+          const spread = float(1).sub(t.mul(isHeart || pts ? -2.8 : -2.3).exp())
           mat.positionNode = positionLocal
             .mul(attribute('sz', 'float'))
             .add(attribute('off', 'vec3').mul(spread))
-            .sub(vec3(0, t.mul(t).mul(pts ? 0.14 : 0.58), 0))
+            .sub(vec3(0, t.mul(t).mul(isHeart ? 0.18 : pts ? 0.14 : 0.58), 0))
           mat.colorNode = attribute('tint', 'vec3')
           const shimmer = t.mul(10).add(attribute('off', 'vec3').x.mul(5)).sin().mul(0.2).add(0.8)
           mat.opacityNode = smoothstep(0, 0.5, uv().distance(vec2(0.5)))
             .oneMinus()
-            .mul(smoothstep(pts ? 1.8 : 1.3, pts ? 3.5 : 3.2, t).oneMinus())
+            .mul(smoothstep(isHeart || pts ? 1.9 : 1.3, isHeart || pts ? 3.8 : 3.2, t).oneMinus())
             .mul(shimmer)
 
           const m = new THREE.InstancedMesh(g, mat, n)
           m.frustumCulled = false
           m.position.set(wx, wy, -0.4)
           scene.add(m)
-          fx.push({ m, t, life: pts ? 3.6 : 3.3 })
+          fx.push({ m, t, life: isHeart ? 3.9 : pts ? 3.6 : 3.3 })
 
           // Bright warm peak flash halo
           const flashGeo = new THREE.PlaneGeometry(1, 1)
@@ -262,7 +300,7 @@ export default function Scene3D() {
             blending: THREE.AdditiveBlending,
           })
           flashMat.positionNode = positionLocal.mul(float(1.2).add(flashT.mul(5.2)))
-          flashMat.colorNode = vec3(1.0, 0.92, 0.78)
+          flashMat.colorNode = isHeart ? vec3(1.0, 0.72, 0.8) : vec3(1.0, 0.92, 0.78)
           flashMat.opacityNode = smoothstep(0, 0.5, uv().distance(vec2(0.5)))
             .oneMinus()
             .mul(smoothstep(0.0, 0.42, flashT).oneMinus())
@@ -274,13 +312,75 @@ export default function Scene3D() {
           fx.push({ m: flashMesh, t: flashT, life: 0.45 })
         }
 
+        // Rose-petal splash radiating outward from a heart silhouette in all 360° directions
+        const spawnRoseHeartSplash = (cx: number, cy: number) => {
+          const [wx, wy] = screenToWorld(cx, cy, -0.1)
+          const n = mobile ? 95 : 155
+          const start3 = new Float32Array(n * 3)
+          const vel3 = new Float32Array(n * 3)
+          const col = new Float32Array(n * 3)
+          const sizeArr = new Float32Array(n)
+          const c = new THREE.Color()
+          const petalColors = ['#b81c42', '#d63e64', '#f28aa6', '#8f0f2f', '#e8cfa0']
+
+          for (let i = 0; i < n; i++) {
+            const a = (i / n) * Math.PI * 2 + R(0.08, -0.08)
+            const hx = (16 * Math.sin(a) ** 3) / 16
+            const hy =
+              (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16
+            const ringScale = mobile ? 0.95 : 1.25
+            start3.set([hx * ringScale, hy * ringScale, R(0.25, -0.25)], i * 3)
+
+            // Burst outward from the heart shape to all sides
+            const len = Math.max(0.25, Math.hypot(hx, hy))
+            const speed = R(4.8, 2.2)
+            vel3.set(
+              [(hx / len) * speed + R(0.55, -0.55), (hy / len) * speed + R(0.55, -0.55), R(0.8, -0.8)],
+              i * 3
+            )
+            c.set(petalColors[R() < 0.14 ? 4 : (R(4) | 0)]).toArray(col, i * 3)
+            sizeArr[i] = R(0.26, 0.12)
+          }
+
+          const g = new THREE.PlaneGeometry(1, 1)
+          g.setAttribute('aStart', new THREE.InstancedBufferAttribute(start3, 3))
+          g.setAttribute('aVel', new THREE.InstancedBufferAttribute(vel3, 3))
+          g.setAttribute('tint', new THREE.InstancedBufferAttribute(col, 3))
+          g.setAttribute('sz', new THREE.InstancedBufferAttribute(sizeArr, 1))
+
+          const t = uniform(0)
+          const mat = new THREE.MeshBasicNodeMaterial({
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+          })
+          const spread = float(1).sub(t.mul(-2.1).exp())
+          mat.positionNode = positionLocal
+            .mul(attribute('sz', 'float'))
+            .mul(vec3(1.0, 0.65, 1.0)) // soft oval petal aspect
+            .add(attribute('aStart', 'vec3'))
+            .add(attribute('aVel', 'vec3').mul(spread))
+            .sub(vec3(0, t.mul(t).mul(0.28), 0))
+          mat.colorNode = attribute('tint', 'vec3')
+          mat.opacityNode = smoothstep(0, 0.5, uv().distance(vec2(0.5)))
+            .oneMinus()
+            .mul(smoothstep(1.2, 3.1, t).oneMinus())
+            .mul(0.95)
+
+          const m = new THREE.InstancedMesh(g, mat, n)
+          m.frustumCulled = false
+          m.position.set(wx, wy, -0.1)
+          scene.add(m)
+          fx.push({ m, t, life: 3.2 })
+        }
+
         // Launch a real rocket rising from the bottom edge of the screen up to (cx, cy)
-        const launchRocket = (cx: number, cy: number, text?: string) => {
+        const launchRocket = (cx: number, cy: number, text?: string, shape?: 'heart') => {
           dispatchEvent(new Event('firework-launch'))
           const [, h] = half(-0.4)
           const [tx, ty] = screenToWorld(cx, cy, -0.4)
           const [sx] = screenToWorld(cx + R(45, -45), innerHeight, -0.4)
-          const headColor = text ? '#fff4d6' : R() < 0.65 ? '#ffd993' : '#ffbfd0'
+          const headColor = shape === 'heart' ? '#ff9eb8' : text ? '#fff4d6' : R() < 0.65 ? '#ffd993' : '#ffbfd0'
           const head = new THREE.Mesh(sharedPlane, makeGlowMat(headColor))
           head.scale.setScalar(0.32)
           head.position.set(sx, -h - 0.5, -0.4)
@@ -292,6 +392,7 @@ export default function Scene3D() {
             targetX: tx,
             targetY: ty,
             text,
+            shape,
             age: 0,
             flightTime: R(0.88, 0.68),
             trailTimer: 0,
@@ -333,8 +434,12 @@ export default function Scene3D() {
           spawnSparkle(x, y)
         }
         const onFirework = (e: Event) => {
-          const { x, y, text } = (e as CustomEvent).detail
-          launchRocket(x, y, text)
+          const { x, y, text, shape } = (e as CustomEvent).detail
+          launchRocket(x, y, text, shape)
+        }
+        const onRoseHeartSplash = (e: Event) => {
+          const { x, y } = (e as CustomEvent).detail
+          spawnRoseHeartSplash(x, y)
         }
         const onClick = (e: MouseEvent) => {
           if (!(e.target as Element).closest('button,input,textarea,a,article')) {
@@ -346,6 +451,7 @@ export default function Scene3D() {
         addEventListener('scroll', onScroll, { passive: true })
         addEventListener('sparkle', onSparkle)
         addEventListener('firework', onFirework)
+        addEventListener('rose-heart-splash', onRoseHeartSplash)
         addEventListener('click', onClick)
         addEventListener('resize', size)
 
@@ -380,7 +486,7 @@ export default function Scene3D() {
             if (p >= 1) {
               scene.remove(r.head)
               ;(r.head.material as THREE.Material).dispose()
-              explodeAt(r.targetX, r.targetY, r.text)
+              explodeAt(r.targetX, r.targetY, r.text, r.shape)
               rockets.splice(i, 1)
             }
           }
@@ -421,6 +527,7 @@ export default function Scene3D() {
           removeEventListener('scroll', onScroll)
           removeEventListener('sparkle', onSparkle)
           removeEventListener('firework', onFirework)
+          removeEventListener('rose-heart-splash', onRoseHeartSplash)
           removeEventListener('click', onClick)
           removeEventListener('resize', size)
           for (const r of rockets) {
