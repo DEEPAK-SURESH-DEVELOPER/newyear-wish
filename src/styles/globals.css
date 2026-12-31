@@ -1,0 +1,343 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --bg: #07060a;
+  --ivory: #f6f1ea;
+  --gold: #e8cfa0;
+  --crimson: #8f0f2f;
+}
+
+html {
+  background: var(--bg);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ivory);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.font-serif {
+  font-family: 'Instrument Serif', Georgia, serif;
+}
+
+.font-cursive {
+  font-family: 'Great Vibes', 'Instrument Serif', cursive;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Warm poetic label — no robotic monospace numbers */
+.meta-label {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  opacity: 0.92;
+}
+
+.display-title {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: clamp(3.6rem, 15vw, 8.8rem);
+  letter-spacing: -0.02em;
+  text-shadow: 0 12px 48px rgba(0, 0, 0, 0.8);
+}
+
+/* Subtle 35mm film grain texture */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+/* Three.js golden dust & fireworks layer */
+.three-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+}
+
+/* Vignettes & scrims */
+.curtain-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(7, 6, 10, 0.08) 0%, rgba(7, 6, 10, 0.86) 72%, #07060a 100%);
+}
+
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(7, 6, 10, 0.04) 22%, rgba(7, 6, 10, 0.56) 72%, #07060a 100%);
+}
+
+.hero-inner-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(7, 6, 10, 0.25) 0%, rgba(7, 6, 10, 0.6) 100%);
+}
+
+.chapter-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(7, 6, 10, 0.45) 0%,
+    rgba(7, 6, 10, 0.32) 48%,
+    rgba(7, 6, 10, 0.72) 100%
+  );
+}
+
+.plate-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(7, 6, 10, 0.38) 0%, transparent 32%, rgba(7, 6, 10, 0.28) 100%);
+}
+
+.finale-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(7, 6, 10, 0.36) 0%, rgba(7, 6, 10, 0.8) 100%);
+}
+
+/* Smooth rounded editorial buttons */
+.minimal-btn,
+.minimal-btn-gold {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  border-radius: 9999px;
+  transition: background-color 0.35s, color 0.35s, border-color 0.35s, transform 0.25s, box-shadow 0.35s;
+}
+
+.minimal-btn {
+  border: 1px solid rgba(246, 241, 234, 0.22);
+  color: var(--ivory);
+  background: rgba(246, 241, 234, 0.04);
+}
+
+.minimal-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.minimal-btn-gold {
+  border: 1px solid rgba(232, 207, 160, 0.72);
+  background: rgba(232, 207, 160, 0.14);
+  color: var(--gold);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 30px rgba(232, 207, 160, 0.12);
+}
+
+.minimal-btn-gold:hover {
+  background: var(--gold);
+  color: #09080c;
+  box-shadow: 0 10px 38px rgba(232, 207, 160, 0.28);
+}
+
+.minimal-btn-gold:active,
+.minimal-btn:active {
+  transform: scale(0.96);
+}
+
+/* Top scroll progress hairline */
+.top-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  transform-origin: 0%;
+  background: linear-gradient(90deg, var(--crimson), var(--gold), var(--ivory));
+  z-index: 50;
+  pointer-events: none;
+}
+
+/* Smooth rounded floating HUD */
+.floating-hud {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  translate: -50% 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.62rem 1.35rem;
+  border-radius: 9999px;
+  background: rgba(11, 9, 16, 0.74);
+  border: 1px solid rgba(232, 207, 160, 0.22);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+}
+
+/* Equalizer bars */
+.eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+
+.eq i {
+  display: block;
+  width: 2px;
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--gold);
+  animation: eqPulse 0.95s ease-in-out infinite alternate;
+}
+
+.eq i:nth-child(2) {
+  animation-delay: 0.28s;
+}
+
+.eq i:nth-child(3) {
+  animation-delay: 0.56s;
+}
+
+.eq.is-muted i {
+  animation: none;
+  height: 2px;
+  opacity: 0.45;
+}
+
+/* Smooth rounded touch-swipe filmstrip gallery */
+.gallery-rail {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 1rem;
+  scrollbar-width: none;
+}
+
+.gallery-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.gallery-plate {
+  width: min(76vw, 310px);
+}
+
+@media (min-width: 1024px) {
+  .gallery-rail {
+    gap: 1.75rem;
+  }
+  .gallery-plate {
+    width: 290px;
+  }
+}
+
+/* Rounded antique obsidian envelope */
+.lux-envelope {
+  position: relative;
+  width: min(328px, 86vw);
+  aspect-ratio: 3 / 2;
+  border-radius: 26px;
+  overflow: hidden;
+  background: linear-gradient(155deg, #1b1424, #0f0b15);
+  border: 1px solid rgba(232, 207, 160, 0.34);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(232, 207, 160, 0.14);
+}
+
+.lux-flap {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(232, 207, 160, 0.18), rgba(143, 15, 47, 0.12));
+  clip-path: polygon(0 0, 100% 0, 50% 60%);
+  transform-origin: top;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lux-envelope:hover .lux-flap {
+  transform: rotateX(18deg);
+}
+
+.wax-seal {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  translate: -50% -50%;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.55rem;
+  color: #f8ebe0;
+  background: radial-gradient(circle at 35% 32%, #b01e43, #630921);
+  border: 1px solid rgba(232, 207, 160, 0.5);
+  box-shadow: 0 8px 28px rgba(143, 15, 47, 0.6);
+}
+
+/* Aged old-world parchment letter paper */
+.lux-paper {
+  max-width: 39rem;
+  width: 100%;
+  padding: 0.7rem;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 248, 232, 0.92), transparent 55%),
+    radial-gradient(circle at 86% 88%, rgba(206, 178, 138, 0.45), transparent 58%),
+    linear-gradient(165deg, #f6ecd9 0%, #eddfc6 55%, #e5d2b3 100%);
+  box-shadow:
+    0 36px 110px rgba(0, 0, 0, 0.8),
+    inset 0 0 40px rgba(138, 96, 56, 0.16);
+  cursor: pointer;
+}
+
+.lux-paper-inner {
+  position: relative;
+  border-radius: 22px;
+  border: 1px solid rgba(122, 75, 58, 0.25);
+  padding: clamp(2rem, 6vw, 3.25rem) clamp(1.5rem, 5vw, 2.75rem);
+}
+
+.corner-heart {
+  position: absolute;
+  color: rgba(143, 29, 56, 0.42);
+  font-size: 0.95rem;
+  pointer-events: none;
+}
+
+.letter-caret {
+  color: #8f1d38;
+  animation: blink 0.8s steps(1) infinite;
+}
+
+@keyframes eqPulse {
+  from { height: 2px; }
+  to { height: 10px; }
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
